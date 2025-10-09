@@ -464,8 +464,6 @@
         .timeline-item:nth-child(6) { animation-delay: 0.6s; }
         .timeline-item:nth-child(7) { animation-delay: 0.7s; }
         .timeline-item:nth-child(8) { animation-delay: 0.8s; }
-        .timeline-item:nth-child(9) { animation-delay: 0.9s; }
-        .timeline-item:nth-child(10) { animation-delay: 1.0s; }
         
         @keyframes slideInLeft {
             0% { 
@@ -898,7 +896,7 @@
             <p class="subtitle">秋の自然を浴びよう</p>
             <div class="location-tag">
                 <span>📍</span>
-                <span>TOWAピュアコテージ</span>
+                <span>那須塩原</span>
             </div>
         </div>
         
@@ -925,6 +923,15 @@
                     <div class="event-name">家出発</div>
                     <div class="event-desc">入谷駅から宇都宮線で那須塩原へ</div>
                     <div class="event-icon">🚃</div>
+                </div>
+            </div>
+            <div class="timeline-item" data-date="2025-10-10" data-time="11:45">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="time">11:45</div>
+                    <div class="event-name">那須塩原駅着</div>
+                    <div class="event-desc">那須塩原駅らへんでお昼食べよ</div>
+                    <div class="event-icon">🍗</div>
                 </div>
             </div>
             
@@ -1087,11 +1094,12 @@
                 <div class="info-content">
                     <span class="warning">• チェックアウト 10:00厳守</span><br/>
                     • レンタカー要予約<br/>
-                    • 総走行距離：約73km<br/>
+                    • 総走行距離：約50km<br/>
                     • 宇都宮餃子店は金曜夜混雑いい感じで探そう
                 </div>
             </div>
-            
+        </div>
+        
         <!-- フッター -->
         <div class="footer">
             <p class="footer-text">
@@ -1102,18 +1110,17 @@
     
     <script>
         // 旅行の日程
-        const tripStart = new Date('2025-10-10T00:00:00');
-        const tripEnd = new Date('2025-10-11T23:59:59');
+        const TRIP_START = new Date('2025-10-10T00:00:00');
+        const TRIP_END = new Date('2025-10-11T23:59:59');
         
-        // 現在の日付を表示する日を選択
         let currentActiveDay = 1;
         
         // 星を動的生成
         function createStars() {
             const container = document.getElementById('starsContainer');
-            const starCount = 150;
+            const STAR_COUNT = 150;
             
-            for (let i = 0; i < starCount; i++) {
+            for (let i = 0; i < STAR_COUNT; i++) {
                 const star = document.createElement('div');
                 star.className = 'star';
                 
@@ -1123,11 +1130,9 @@
                 else if (size < 0.8) star.classList.add('medium');
                 else star.classList.add('large');
                 
-                // ランダムな位置
+                // ランダムな位置とアニメーション遅延
                 star.style.left = Math.random() * 100 + '%';
                 star.style.top = Math.random() * 100 + '%';
-                
-                // ランダムなアニメーション遅延
                 star.style.animationDelay = Math.random() * 4 + 's';
                 
                 container.appendChild(star);
@@ -1146,8 +1151,9 @@
             });
             
             function animate() {
-                currentX += (mouseX - currentX) * 0.1;
-                currentY += (mouseY - currentY) * 0.1;
+                const SMOOTH_FACTOR = 0.1;
+                currentX += (mouseX - currentX) * SMOOTH_FACTOR;
+                currentY += (mouseY - currentY) * SMOOTH_FACTOR;
                 
                 glow.style.left = currentX + 'px';
                 glow.style.top = currentY + 'px';
@@ -1205,19 +1211,19 @@
             timeDisplay.textContent = `${hours}:${minutes}`;
             
             // 旅行のステータス判定
-            if (now < tripStart) {
-                const daysUntil = Math.ceil((tripStart - now) / (1000 * 60 * 60 * 24));
+            if (now < TRIP_START) {
+                const daysUntil = Math.ceil((TRIP_START - now) / (1000 * 60 * 60 * 24));
                 tripStatus.textContent = `旅行まであと${daysUntil}日！`;
                 tripStatus.className = 'trip-status status-upcoming';
                 progressContainer.style.display = 'none';
-            } else if (now >= tripStart && now <= tripEnd) {
+            } else if (now >= TRIP_START && now <= TRIP_END) {
                 tripStatus.textContent = '旅行中！楽しんで！';
                 tripStatus.className = 'trip-status status-active';
                 progressContainer.style.display = 'block';
                 
                 // プログレスバー更新
-                const totalDuration = tripEnd - tripStart;
-                const elapsed = now - tripStart;
+                const totalDuration = TRIP_END - TRIP_START;
+                const elapsed = now - TRIP_START;
                 const progress = (elapsed / totalDuration) * 100;
                 progressBar.style.width = `${Math.min(progress, 100)}%`;
                 
@@ -1262,18 +1268,21 @@
                 let endTime = new Date(eventTime);
                 const eventName = item.querySelector('.event-name').textContent;
                 
-                if (eventName.includes('南ヶ丘牧場')) {
-                    endTime.setHours(endTime.getHours() + 3);
-                } else if (eventName.includes('那須ガーデンアウトレット')) {
-                    endTime.setHours(endTime.getHours() + 2);
-                } else if (eventName.includes('つつじ吊橋')) {
-                    endTime.setHours(endTime.getHours() + 1);
-                } else if (eventName.includes('殺生石')) {
-                    endTime.setMinutes(endTime.getMinutes() + 30);
-                } else if (eventName.includes('宇都宮で餃子')) {
-                    endTime.setHours(endTime.getHours() + 1, endTime.getMinutes() + 30);
+                // イベント毎の終了時間を設定
+                const eventDurations = {
+                    '南ヶ丘牧場': 3,
+                    '那須ガーデンアウトレット': 2,
+                    'つつじ吊橋': 1,
+                    '宇都宮で餃子': 1.5
+                };
+                
+                const duration = Object.keys(eventDurations).find(key => eventName.includes(key));
+                const hours = duration ? eventDurations[duration] : 1;
+                
+                if (hours % 1 === 0) {
+                    endTime.setHours(endTime.getHours() + hours);
                 } else {
-                    endTime.setHours(endTime.getHours() + 1);
+                    endTime.setHours(endTime.getHours() + Math.floor(hours), endTime.getMinutes() + 30);
                 }
                 
                 // 既存のバッジとステータスを削除
